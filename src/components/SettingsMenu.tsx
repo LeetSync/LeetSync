@@ -1,6 +1,7 @@
 import {
   Avatar,
   Badge,
+  Box,
   Button,
   ButtonGroup,
   Code,
@@ -141,199 +142,231 @@ const SettingsMenu: React.FC<SettingsMenuProps> = () => {
 
   if (!githubUsername || !githubRepo || !accessToken) return null;
   return (
-    <Menu size={'lg'} placement="bottom-end">
-      <MenuButton as={IconButton} aria-label="Options" icon={<CiSettings />} variant="outline" />
-      <MenuList fontSize={'14px'}>
-        <HStack px={4} py={2}>
-          <Avatar name={githubUsername} size="sm" />
-          <VStack spacing={0} align="flex-start">
-            <Text fontSize={'sm'} fontWeight={'semibold'}>
-              {githubUsername}
-            </Text>
-            <Text fontSize={'xs'} color={'gray.500'}>
-              {githubRepo}
-            </Text>
-          </VStack>
-        </HStack>
-        <Divider />
-        <MenuGroup title="General">
-          <Popover
-            isOpen={isOpen === 'unlink'}
-            onClose={() => setOpen(null)}
-            placement="bottom-start"
-            closeOnBlur={false}
-          >
-            <PopoverTrigger>
-              <MenuItem
-                h="100%"
-                icon={<BiUnlink fontSize={'1.2rem'} />}
-                minH="40px"
-                onClick={() => setOpen('unlink')}
-                closeOnSelect={false}
-              >
-                Change or unlink repo
-              </MenuItem>
-            </PopoverTrigger>
-            <PopoverContent zIndex={1000000}>
-              <PopoverHeader fontWeight="semibold">Change or unlink repo</PopoverHeader>
-              <PopoverArrow />
-              <PopoverCloseButton />
-              <PopoverBody>
-                <FormControl isInvalid={!!error}>
-                  <Input
-                    placeholder="New Repository URL"
-                    value={newRepoURL}
-                    onChange={(e) => {
-                      setNewRepoURL(e.target.value);
-                    }}
-                    size="sm"
-                  />
-                  {!error ? (
-                    <FormHelperText fontSize={'xs'}>Paste the new repository URL.</FormHelperText>
-                  ) : (
-                    <FormErrorMessage fontSize={'xs'}>{error}</FormErrorMessage>
-                  )}
-                </FormControl>
-              </PopoverBody>
-              <PopoverFooter display="flex" justifyContent="flex-end">
-                <HStack w="100%" justify={'space-between'}>
-                  <Button
-                    colorScheme={'red'}
-                    variant={'outline'}
-                    size="sm"
-                    onClick={unlinkRepo}
-                    isDisabled={loading}
-                  >
-                    Unlink Repo
-                  </Button>
-                  <ButtonGroup size="sm">
-                    <Button variant="outline" isLoading={loading} onClick={() => setOpen(null)}>
-                      Cancel
-                    </Button>
-                    <Button
-                      colorScheme="green"
-                      onClick={handleLinkRepo}
-                      isDisabled={loading || !newRepoURL}
+    <Menu
+      size={'lg'}
+      placement="bottom-end"
+      isLazy
+      lazyBehavior="unmount"
+      onClose={() => setOpen(null)}
+    >
+      {({ isOpen: isMenuOpen }) => (
+        <>
+          <MenuButton as={IconButton} aria-label="Options" icon={<CiSettings />} variant="outline" />
+          {isMenuOpen && (
+            <MenuList fontSize={'14px'}>
+              <HStack px={4} py={2}>
+                <Avatar name={githubUsername} size="sm" />
+                <VStack spacing={0} align="flex-start">
+                  <Text fontSize={'sm'} fontWeight={'semibold'}>
+                    {githubUsername}
+                  </Text>
+                  <Text fontSize={'xs'} color={'gray.500'}>
+                    {githubRepo}
+                  </Text>
+                </VStack>
+              </HStack>
+              <Divider />
+              <MenuGroup title="General">
+                <Popover
+                  isLazy
+                  lazyBehavior="unmount"
+                  isOpen={isOpen === 'unlink'}
+                  onClose={() => setOpen(null)}
+                  placement="bottom-start"
+                  closeOnBlur={false}
+                >
+                  <PopoverTrigger>
+                    <MenuItem
+                      h="100%"
+                      icon={<BiUnlink fontSize={'1.2rem'} />}
+                      minH="40px"
+                      onClick={() => setOpen('unlink')}
+                      closeOnSelect={false}
                     >
-                      Save
-                    </Button>
-                  </ButtonGroup>
-                </HStack>
-              </PopoverFooter>
-            </PopoverContent>
-          </Popover>
-          <Popover
-            isOpen={isOpen === 'subdirectory'}
-            onClose={() => setOpen(null)}
-            closeOnBlur={false}
-          >
-            <PopoverTrigger>
-              <Tooltip label="You can now specify a subdirectory in you repo where your next submissions will be uploaded to.">
+                      Change or unlink repo
+                    </MenuItem>
+                  </PopoverTrigger>
+                  {isOpen === 'unlink' && (
+                    <PopoverContent zIndex={1000000}>
+                      <PopoverHeader fontWeight="semibold">Change or unlink repo</PopoverHeader>
+                      <PopoverArrow />
+                      <PopoverCloseButton />
+                      <PopoverBody>
+                        <FormControl isInvalid={!!error}>
+                          <Input
+                            placeholder="New Repository URL"
+                            value={newRepoURL}
+                            onChange={(e) => {
+                              setNewRepoURL(e.target.value);
+                            }}
+                            size="sm"
+                          />
+                          {!error ? (
+                            <FormHelperText fontSize={'xs'}>Paste the new repository URL.</FormHelperText>
+                          ) : (
+                            <FormErrorMessage fontSize={'xs'}>{error}</FormErrorMessage>
+                          )}
+                        </FormControl>
+                      </PopoverBody>
+                      <PopoverFooter display="flex" justifyContent="flex-end">
+                        <HStack w="100%" justify={'space-between'}>
+                          <Button
+                            colorScheme={'red'}
+                            variant={'outline'}
+                            size="sm"
+                            onClick={unlinkRepo}
+                            isDisabled={loading}
+                          >
+                            Unlink Repo
+                          </Button>
+                          <ButtonGroup size="sm">
+                            <Button variant="outline" isLoading={loading} onClick={() => setOpen(null)}>
+                              Cancel
+                            </Button>
+                            <Button
+                              colorScheme="green"
+                              onClick={handleLinkRepo}
+                              isDisabled={loading || !newRepoURL}
+                            >
+                              Save
+                            </Button>
+                          </ButtonGroup>
+                        </HStack>
+                      </PopoverFooter>
+                    </PopoverContent>
+                  )}
+                </Popover>
+                <Popover
+                  isLazy
+                  lazyBehavior="unmount"
+                  isOpen={isOpen === 'subdirectory'}
+                  onClose={() => setOpen(null)}
+                  placement="bottom-end"
+                  closeOnBlur={false}
+                >
+                  <Tooltip label="You can now specify a subdirectory in you repo where your next submissions will be uploaded to.">
+                    <Box>
+                      <PopoverTrigger>
+                        <MenuItem
+                          h="100%"
+                          icon={<TbSlashes fontSize={'1.2rem'} />}
+                          minH="40px"
+                          onClick={() => setOpen('subdirectory')}
+                          closeOnSelect={false}
+                        >
+                          Set a subdirectory{' '}
+                        </MenuItem>
+                      </PopoverTrigger>
+                    </Box>
+                  </Tooltip>
+                  {isOpen === 'subdirectory' && (
+                    <PopoverContent
+                      zIndex={10000}
+                      w="400px"
+                      maxW="calc(100vw - 24px)"
+                      paddingBottom={'1rem'}
+                    >
+                      <PopoverHeader fontWeight="semibold">Set Subdirectory</PopoverHeader>
+                      <Text fontSize="sm" padding="2">
+                        if you set it to <Code fontSize="xs">/LinkedList/Easy</Code>, your next submissions
+                        will be uploaded there.
+                      </Text>
+                      <PopoverArrow />
+                      <PopoverCloseButton />
+                      <PopoverBody>
+                        <FormControl isInvalid={!!error}>
+                          <InputGroup size="sm">
+                            <CustomEditableComponent
+                              value={subdirectory || ''}
+                              defaultValue={subdirectory || ''}
+                              onChange={(value) => setSubdirectoryValue(value)}
+                              onSubmit={saveSubdirectory}
+                              props={{
+                                isDisabled: loading,
+                                placeholder: 'No subdirectory set',
+                              }}
+                            />
+                          </InputGroup>
+                          {!error ? (
+                            <FormHelperText fontSize={'xs'}>
+                              You next submissions will be uploaded at{' '}
+                              <Code fontSize="xs">
+                                {`3ba2ii/leetcode-problem-solving/${(subdirectory && trimSubdirectory(subdirectory)) || ''}`}
+                              </Code>
+                            </FormHelperText>
+                          ) : (
+                            <FormErrorMessage fontSize={'xs'}>{error}</FormErrorMessage>
+                          )}
+                        </FormControl>
+                      </PopoverBody>
+                    </PopoverContent>
+                  )}
+                </Popover>
+
                 <MenuItem
                   h="100%"
-                  icon={<TbSlashes fontSize={'1.2rem'} />}
+                  icon={<BiCalendarHeart fontSize={'1.2rem'} />}
                   minH="40px"
-                  onClick={() => setOpen('subdirectory')}
-                  closeOnSelect={false}
+                  onClick={() => window.open('https://strawpoll.com/polls/wAg3AEW0Oy8', '_blank')}
                 >
-                  Set a subdirectory{' '}
+                  Set a reminder{' '}
+                  <Badge size="sm" fontSize={'xs'} colorScheme="gray">
+                    Soon 🤩
+                  </Badge>
                 </MenuItem>
-              </Tooltip>
-            </PopoverTrigger>
-            <PopoverContent zIndex={10000} w="400px" paddingBottom={'1rem'}>
-              <PopoverHeader fontWeight="semibold">Set Subdirectory</PopoverHeader>
-              <Text fontSize="sm" padding="2">
-                if you set it to <Code fontSize="xs">/LinkedList/Easy</Code>, your next submissions
-                will be uploaded there.
-              </Text>
-              <PopoverArrow />
-              <PopoverCloseButton />
-              <PopoverBody>
-                <FormControl isInvalid={!!error}>
-                  <InputGroup size="sm">
-                    <CustomEditableComponent
-                      value={subdirectory || ''}
-                      defaultValue={subdirectory || ''}
-                      onChange={(value) => setSubdirectoryValue(value)}
-                      onSubmit={saveSubdirectory}
-                      props={{
-                        isDisabled: loading,
-                        placeholder: 'No subdirectory set',
-                      }}
-                    />
-                  </InputGroup>
-                  {!error ? (
-                    <FormHelperText fontSize={'xs'}>
-                      You next submissions will be uploaded at{' '}
-                      <Code fontSize="xs">
-                        {`3ba2ii/leetcode-problem-solving/${(subdirectory && trimSubdirectory(subdirectory)) || ''}`}
-                      </Code>
-                    </FormHelperText>
-                  ) : (
-                    <FormErrorMessage fontSize={'xs'}>{error}</FormErrorMessage>
+              </MenuGroup>
+              <Divider />
+              <MenuGroup title="Danger Area">
+                <Popover
+                  isLazy
+                  lazyBehavior="unmount"
+                  isOpen={isOpen === 'clear'}
+                  onClose={() => setOpen(null)}
+                  placement="bottom-start"
+                  closeOnBlur={false}
+                >
+                  <PopoverTrigger>
+                    <MenuItem
+                      h="100%"
+                      icon={<BiTrashAlt fontSize={'1.2rem'} />}
+                      bgColor={'red.50'}
+                      color="red.500"
+                      minH="40px"
+                      onClick={() => setOpen('clear')}
+                      closeOnSelect={false}
+                    >
+                      Reset All
+                    </MenuItem>
+                  </PopoverTrigger>
+                  {isOpen === 'clear' && (
+                    <PopoverContent zIndex={1000000}>
+                      <PopoverHeader fontWeight="semibold">Reset all your data</PopoverHeader>
+                      <PopoverArrow />
+                      <PopoverCloseButton />
+                      <PopoverBody>
+                        <Text fontSize={'sm'}>
+                          This will reset all your data, including your linked GitHub repository and solved
+                          problems data. This action cannot be undone.
+                        </Text>
+                      </PopoverBody>
+                      <PopoverFooter display="flex" justifyContent="flex-end">
+                        <ButtonGroup size="sm">
+                          <Button variant="outline" isLoading={loading} onClick={() => setOpen(null)}>
+                            Cancel
+                          </Button>
+                          <Button colorScheme={'red'} variant={'outline'} size="sm" onClick={resetAll}>
+                            I understand, Reset All
+                          </Button>
+                        </ButtonGroup>
+                      </PopoverFooter>
+                    </PopoverContent>
                   )}
-                </FormControl>
-              </PopoverBody>
-            </PopoverContent>
-          </Popover>
-
-          <MenuItem
-            h="100%"
-            icon={<BiCalendarHeart fontSize={'1.2rem'} />}
-            minH="40px"
-            onClick={() => window.open('https://strawpoll.com/polls/wAg3AEW0Oy8', '_blank')}
-          >
-            Set a reminder{' '}
-            <Badge size="sm" fontSize={'xs'} colorScheme="gray">
-              Soon 🤩
-            </Badge>
-          </MenuItem>
-        </MenuGroup>
-        <Divider />
-        <MenuGroup title="Danger Area">
-          <Popover
-            isOpen={isOpen === 'clear'}
-            onClose={() => setOpen(null)}
-            placement="bottom-start"
-            closeOnBlur={false}
-          >
-            <PopoverTrigger>
-              <MenuItem
-                h="100%"
-                icon={<BiTrashAlt fontSize={'1.2rem'} />}
-                bgColor={'red.50'}
-                color="red.500"
-                minH="40px"
-                onClick={() => setOpen('clear')}
-                closeOnSelect={false}
-              >
-                Reset All
-              </MenuItem>
-            </PopoverTrigger>
-            <PopoverContent zIndex={1000000}>
-              <PopoverHeader fontWeight="semibold">Reset all your data</PopoverHeader>
-              <PopoverArrow />
-              <PopoverCloseButton />
-              <PopoverBody>
-                <Text fontSize={'sm'}>
-                  This will reset all your data, including your linked GitHub repository and solved
-                  problems data. This action cannot be undone.
-                </Text>
-              </PopoverBody>
-              <PopoverFooter display="flex" justifyContent="flex-end">
-                <ButtonGroup size="sm">
-                  <Button variant="outline" isLoading={loading} onClick={() => setOpen(null)}>
-                    Cancel
-                  </Button>
-                  <Button colorScheme={'red'} variant={'outline'} size="sm" onClick={resetAll}>
-                    I understand, Reset All
-                  </Button>
-                </ButtonGroup>
-              </PopoverFooter>
-            </PopoverContent>
-          </Popover>
-        </MenuGroup>
-      </MenuList>
+                </Popover>
+              </MenuGroup>
+            </MenuList>
+          )}
+        </>
+      )}
     </Menu>
   );
 };
