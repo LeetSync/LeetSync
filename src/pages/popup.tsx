@@ -8,6 +8,7 @@ import {
 } from '../modules/CompleteAuthentication';
 import Dashboard from '../modules/Dashboard';
 import { OnboardingLayout } from '../modules/OnboardingLayout';
+import { getOAuthError } from '../utils/github-oauth';
 interface PopupProps {}
 
 type UserGlobalData = {
@@ -82,36 +83,40 @@ const PopupPage: React.FC<PopupProps> = () => {
   useEffect(() => {
     setIsLoading(true);
 
-    getUserData().then((result) => {
-      if (result && hasCompletedRequirements(result)) {
-        setIsSynced(true);
-        setUserData(result);
-      }
-      setIsLoading(false);
-    });
+    getUserData()
+      .then((result) => {
+        if (result && hasCompletedRequirements(result)) {
+          setIsSynced(true);
+          setUserData(result);
+        }
+        setIsLoading(false);
+      })
+      .catch(() => {
+        setIsLoading(false);
+        setError('An error occurred while trying to fetch your data.');
+      });
   }, [step]);
 
   useEffect(() => {
-    try {
-      getUserData().then((result) => {
+    Promise.all([getUserData(), getOAuthError()])
+      .then(([result, oauthError]) => {
         setIsLoading(false);
         if (result && hasCompletedRequirements(result)) {
           setIsSynced(true);
           setUserData(result);
         }
         let newStep = 3;
-        if (!result.github_leetsync_token && !result.github_username) {
-          newStep = 0;
+        if (!result.github_leetsync_token || !result.github_username) {
+          newStep = oauthError ? 1 : 0;
         } else if (!result.leetcode_session) {
           newStep = 2;
         }
         setSteps(newStep);
+      })
+      .catch(() => {
+        setIsLoading(false);
+        setError('An error occurred while trying to fetch your data.');
       });
-    } catch (err) {
-      console.log(err);
-      setIsLoading(false);
-      setError('An error occurred while trying to fetch your data.');
-    }
   }, []);
 
   if (isSynced) {
