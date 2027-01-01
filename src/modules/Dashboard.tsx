@@ -24,8 +24,28 @@ import {
 import { capitalize } from '../utils/string-manipulation.helper';
 import { Footer } from './Footer';
 import flameGif from '../assets/flame.gif';
+import type { QuestionDifficulty } from '../types/Question';
 
 interface DashboardProps {}
+
+interface SolvedProblem {
+  question?: {
+    difficulty?: QuestionDifficulty | string;
+  };
+  timestamp: number;
+}
+
+const isSolvedProblem = (value: unknown): value is SolvedProblem => {
+  if (typeof value !== 'object' || value === null) return false;
+  const entry = value as Record<string, unknown>;
+  if (typeof entry.timestamp !== 'number' || Number.isNaN(new Date(entry.timestamp).getTime())) {
+    return false;
+  }
+  if (entry.question === undefined) return true;
+  if (typeof entry.question !== 'object' || entry.question === null) return false;
+  const { difficulty } = entry.question as Record<string, unknown>;
+  return difficulty === undefined || typeof difficulty === 'string';
+};
 
 const LinkedGithubComponents = () => {
   const [githubUsername, setGithubUsername] = React.useState('');
@@ -88,15 +108,15 @@ const Dashboard: React.FC<DashboardProps> = ({}) => {
         const { problemsSolved, github_username, github_leetsync_repo } = result;
         setGithubUsername(github_username);
         setGithubRepo(github_leetsync_repo);
-        if (!problemsSolved) return;
+        if (!problemsSolved || typeof problemsSolved !== 'object') return;
         let [easy, medium, hard] = [0, 0, 0];
-        const problemSolvedValues = Object.values(problemsSolved);
-        problemSolvedValues.forEach((problem: any) => {
-          if (problem.question.difficulty === 'Easy') {
+        const problemSolvedValues = Object.values(problemsSolved).filter(isSolvedProblem);
+        problemSolvedValues.forEach((problem) => {
+          if (problem.question?.difficulty === 'Easy') {
             easy++;
-          } else if (problem.question.difficulty === 'Medium') {
+          } else if (problem.question?.difficulty === 'Medium') {
             medium++;
-          } else if (problem.question.difficulty === 'Hard') {
+          } else if (problem.question?.difficulty === 'Hard') {
             hard++;
           }
         });
