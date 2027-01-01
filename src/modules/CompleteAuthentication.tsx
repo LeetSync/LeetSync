@@ -14,35 +14,70 @@ import { BsGithub } from 'react-icons/bs';
 import { SiLeetcode } from 'react-icons/si';
 import { useNavigate } from 'react-router-dom';
 import Logo from '../components/Logo';
-import { GITHUB_REDIRECT_URI, GITHUB_CLIENT_ID } from '../constants';
 import { GithubHandler } from '../handlers';
+import { AUTH_ERROR_KEY, getOAuthError, parseOAuthErrorRecord } from '../utils/github-oauth';
 import { Footer } from './Footer';
 
 const AuthorizeWithGithub = ({ nextStep }: { nextStep: Function }) => {
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [username, setUsername] = useState<string | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const handleClicked = () => {
-    const authUrl = `https://github.com/login/oauth/authorize?client_id=${GITHUB_CLIENT_ID}&redirect_uri=${GITHUB_REDIRECT_URI}&scope=repo`;
-
-    chrome.tabs.create({ url: authUrl, active: true }, function (x) {
-      chrome.tabs.getCurrent(function (tab) {
-        if (!tab?.id) return;
-        chrome.tabs.remove(tab?.id, function () {});
-      });
+    setAuthError(null);
+    setIsStarting(true);
+    chrome.runtime.sendMessage({ type: 'start-github-oauth' }, (response) => {
+      setIsStarting(false);
+      if (chrome.runtime.lastError) {
+        setAuthError('Could not start GitHub authentication. Please try again.');
+        return;
+      }
+      if (response && response.ok === false) {
+        setAuthError(response.message || 'Could not start GitHub authentication. Please try again.');
+      }
     });
   };
   useEffect(() => {
-    if (accessToken && accessToken.length > 0) {
+    if (accessToken && accessToken.length > 0 && username && username.length > 0) {
       nextStep();
     }
-  }, [accessToken]);
+  }, [accessToken, username]);
 
   useEffect(() => {
-    chrome.storage.sync.get(['github_leetsync_token'], (result) => {
-      if (result.github_leetsync_token) {
+    chrome.storage.sync.get(['github_leetsync_token', 'github_username'], (result) => {
+      if (result.github_leetsync_token && result.github_username) {
         setAccessToken(result.github_leetsync_token);
+        setUsername(result.github_username);
       }
     });
+    void getOAuthError().then((err) => {
+      if (err) setAuthError(err);
+    });
+
+    const handleStorageChange = (
+      changes: { [key: string]: chrome.storage.StorageChange },
+      areaName: string,
+    ) => {
+      if (areaName === 'session' && AUTH_ERROR_KEY in changes) {
+        setAuthError(parseOAuthErrorRecord(changes[AUTH_ERROR_KEY].newValue));
+      }
+      if (
+        areaName === 'sync' &&
+        ('github_leetsync_token' in changes || 'github_username' in changes)
+      ) {
+        chrome.storage.sync.get(['github_leetsync_token', 'github_username'], (result) => {
+          if (result.github_leetsync_token && result.github_username) {
+            setAccessToken(result.github_leetsync_token);
+            setUsername(result.github_username);
+          }
+        });
+      }
+    };
+    chrome.storage.onChanged.addListener(handleStorageChange);
+    return () => {
+      chrome.storage.onChanged.removeListener(handleStorageChange);
+    };
   }, []);
 
   return (
@@ -64,9 +99,16 @@ const AuthorizeWithGithub = ({ nextStep }: { nextStep: Function }) => {
         borderColor={'gray.200'}
         _hover={{ bg: 'blackAlpha.700' }}
         onClick={handleClicked}
+        isLoading={isStarting}
+        isDisabled={isStarting}
       >
         Login with GitHub
       </Button>
+      {authError && (
+        <Text color="red.500" fontSize={'xs'} w="95%" textAlign={'center'} role="alert">
+          {authError}
+        </Text>
+      )}
       <small>You can revoke access at any time.</small>
     </VStack>
   );

@@ -15,16 +15,11 @@
     "512": "logo512.png"
   },
   "permissions": ["tabs", "storage", "cookies", "unlimitedStorage", "webRequest"],
-  "host_permissions": ["https://leetcode.com/*"],
+  "host_permissions": ["https://leetcode.com/*", "https://github.com/*"],
   "background": {
     "service_worker": "static/scripts/background.js"
   },
   "content_scripts": [
-    {
-      "matches": ["https://github.com/*"],
-      "js": ["static/scripts/authorize-github.js"],
-      "run_at": "document_start"
-    },
     {
       "matches": ["https://leetcode.com/problems/*"],
       "js": ["static/scripts/leetcode.js"],

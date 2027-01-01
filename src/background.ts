@@ -1,5 +1,33 @@
+import {
+  getCallbackUrlPattern,
+  handleOAuthCallback,
+  isCandidateCallbackUrl,
+  startGithubOAuth,
+} from './utils/github-oauth';
+
+// Register synchronously at top level so MV3 wakes the service worker on callbacks.
+chrome.webRequest.onBeforeRequest.addListener(
+  (details: chrome.webRequest.WebRequestDetails) => {
+    if (!isCandidateCallbackUrl(details.url)) return;
+    void handleOAuthCallback(details.url, details.tabId);
+  },
+  {
+    urls: [getCallbackUrlPattern()],
+    types: ['main_frame'],
+  },
+);
+
 chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
-  if (request.type === 'set-fire-icon') {
+  if (request?.type === 'start-github-oauth') {
+    void startGithubOAuth().then(sendResponse, () => {
+      sendResponse({
+        ok: false,
+        message: 'Could not start GitHub authentication. Please try again.',
+      });
+    });
+    return true;
+  }
+  if (request?.type === 'set-fire-icon') {
     //set icon to fire then back to normal after 2 second
 
     chrome.action.setIcon(
@@ -36,7 +64,7 @@ chrome.cookies.onChanged.addListener(function (info) {
   }
 });
 chrome.storage.sync.onChanged.addListener((changes) => {
-  console.log(`🚀 ~ file: background.ts:68 ~ changes:`, JSON.stringify(changes, null, 2));
+  console.log('Sync storage keys changed:', Object.keys(changes));
 });
 
 export const sendMessageToContentScript = (type: string, data: any) => {
