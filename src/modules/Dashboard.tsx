@@ -17,6 +17,7 @@ import DoughnutComponent from '../components/Doughnut';
 import SettingsMenu from '../components/SettingsMenu';
 import StreakCounter from '../components/StreakCounter';
 import {
+  formatDateKey,
   formatProblemsPerDay,
   generateTitle,
   getTotalNumberOfStreaks,
@@ -79,7 +80,7 @@ const Dashboard: React.FC<DashboardProps> = ({}) => {
   const [githubUsername, setGithubUsername] = React.useState('');
   const [githubRepo, setGithubRepo] = React.useState('');
 
-  const solvedProblemsToday = problemsPerDay?.[new Date().toLocaleDateString()] || 0;
+  const solvedProblemsToday = problemsPerDay?.[formatDateKey()] || 0;
 
   React.useEffect(() => {
     chrome.storage.sync.get(

@@ -1,4 +1,5 @@
 import {
+  formatDateKey,
   getTotalNumberOfStreaks,
   formatProblemsPerDay,
   hasSolvedAProblemToday,
@@ -12,7 +13,7 @@ const getDaysBefore = (numberOfDays: number) => {
 describe('Streak Helper Functions', () => {
   beforeEach(() => {
     jest.useFakeTimers();
-    const mockDate = new Date('2024-01-15T12:00:00Z');
+    const mockDate = new Date(2024, 0, 15, 12, 0, 0);
     jest.setSystemTime(mockDate);
   });
 
@@ -99,37 +100,44 @@ describe('Streak Helper Functions', () => {
     it('should ignore negative timestamps', () => {
       const problems = [{ timestamp: -1 }];
       const result = formatProblemsPerDay(problems);
-      // Negative timestamp is 1969-12-31 in UTC
-      expect(result['1969-12-31']).toBe(1);
+      const localKey = formatDateKey(-1);
+      expect(result[localKey]).toBe(1);
     });
     it('should handle far future dates', () => {
-      const problems = [{ timestamp: new Date('2099-12-31T23:59:59Z').getTime() }];
+      const problems = [{ timestamp: new Date(2099, 11, 31, 23, 59, 59).getTime() }];
       const result = formatProblemsPerDay(problems);
       expect(result['2099-12-31']).toBe(1);
     });
     it('should handle non-integer timestamps', () => {
-      const problems = [{ timestamp: 1705291200000.9 }];
+      const problems = [{ timestamp: new Date(2024, 0, 15, 10, 0, 0).getTime() + 0.9 }];
       const result = formatProblemsPerDay(problems);
       expect(result['2024-01-15']).toBe(1);
     });
   });
 
+  describe('formatDateKey', () => {
+    it('formats local calendar dates with zero-padded month and day', () => {
+      expect(formatDateKey(new Date(2025, 0, 5, 0, 0, 0))).toBe('2025-01-05');
+      expect(formatDateKey(new Date(2025, 11, 31, 23, 59, 59))).toBe('2025-12-31');
+    });
+  });
+
   describe('hasSolvedAProblemToday', () => {
     it('should return true when last solved is today', () => {
-      expect(hasSolvedAProblemToday(new Date('2024-01-15T12:00:00Z').getTime())).toBe(true);
+      expect(hasSolvedAProblemToday(new Date(2024, 0, 15, 12, 0, 0).getTime())).toBe(true);
     });
     it('should return false when last solved is not today', () => {
-      expect(hasSolvedAProblemToday(new Date('2024-01-14T12:00:00Z').getTime())).toBe(false);
+      expect(hasSolvedAProblemToday(new Date(2024, 0, 14, 12, 0, 0).getTime())).toBe(false);
     });
     it('should handle invalid input', () => {
       expect(hasSolvedAProblemToday(NaN)).toBe(false);
       expect(hasSolvedAProblemToday(0)).toBe(false);
     });
     it('should handle edge case at midnight', () => {
-      expect(hasSolvedAProblemToday(new Date('2024-01-15T00:00:00Z').getTime())).toBe(true);
+      expect(hasSolvedAProblemToday(new Date(2024, 0, 15, 0, 0, 0).getTime())).toBe(true);
     });
     it('should handle timestamps at the end of the day', () => {
-      expect(hasSolvedAProblemToday(new Date('2024-01-15T23:59:59Z').getTime())).toBe(true);
+      expect(hasSolvedAProblemToday(new Date(2024, 0, 15, 23, 59, 59).getTime())).toBe(true);
     });
     it('should handle timestamps in different timezones', () => {
       // Simulate a timestamp for 2024-01-15 in UTC+8

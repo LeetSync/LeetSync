@@ -21,24 +21,28 @@ export const getTotalNumberOfStreaks = (streak: { [date: string]: number }) => {
   return streaks;
 };
 
+export const formatDateKey = (value: Date | number = new Date()): string => {
+  const date = value instanceof Date ? value : new Date(value);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 export const formatProblemsPerDay = (
   problemsSolved: { timestamp: number }[],
 ): { [date: string]: number } => {
   const problemsPerDay: { [date: string]: number } = {};
   problemsSolved.forEach((problem) => {
-    const date = new Date(problem.timestamp);
-    const dateStr = date.toISOString().split('T')[0];
+    const dateStr = formatDateKey(problem.timestamp);
     problemsPerDay[dateStr] = (problemsPerDay[dateStr] || 0) + 1;
   });
   return problemsPerDay;
 };
 
 export const hasSolvedAProblemToday = (lastSolved: number): boolean => {
-  if (!lastSolved || isNaN(lastSolved)) return false;
-  const today = new Date();
-  const todayStr = today.toISOString().split('T')[0];
-  const lastSolvedStr = new Date(lastSolved).toISOString().split('T')[0];
-  return todayStr === lastSolvedStr;
+  if (typeof lastSolved !== 'number' || !lastSolved || !Number.isFinite(lastSolved)) return false;
+  return formatDateKey() === formatDateKey(lastSolved);
 };
 
 export function generateTitle(dailyProblemsSolved: number): [string, string] {
